@@ -1,0 +1,36 @@
+# "Fish Tank" dashboard. In HA: Settings -> Dashboards -> Add dashboard -> New dashboard
+# from scratch, open it, ⋮ -> Edit dashboard -> ⋮ -> Raw configuration editor, paste this.
+title: Fish Tank
+views:
+  - title: Tank
+    path: tank
+    icon: mdi:fishbowl
+    cards:
+      - type: glance
+        title: Water
+        entities:
+          - sensor.tank_water_temperature
+          - binary_sensor.tank_water_level_high
+          - binary_sensor.tank_temperature_alert
+      - type: history-graph
+        title: Temperature
+        hours_to_show: 24
+        entities: [sensor.tank_water_temperature]
+      - type: entities
+        title: Pumps & lights
+        show_header_toggle: false
+        entities: [switch.tank_water_pump, switch.tank_air_pump, switch.tank_plant_dosing_pump, light.tank_white_led]
+      - type: light
+        entity: light.tank_lamp
+      - type: light
+        entity: light.tank_rgb_light
+      - type: entities
+        title: Feeder & effects
+        entities:
+          - button.tank_feed_nudge
+          - button.tank_feeder_stop
+          - button.tank_thunder
+          - type: weblink
+            name: Tank web UI
+            url: http://smarttank.local/
+            icon: mdi:open-in-new

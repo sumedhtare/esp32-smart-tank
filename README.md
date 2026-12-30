@@ -1,0 +1,142 @@
+# Smart fish tank with an ESP32
+
+Feeds the fish and the plants, runs the pumps and lights on a schedule, watches the water, and makes a thunderstorm. It has its own web page and also works with Home Assistant.
+
+<!-- VIDEO: put the YouTube link here -->
+
+> **Status:** this firmware version compiles and passes a computer simulation, but has not run on a real tank yet. Watch your tank closely on the first day.
+
+## What it does
+
+- Light for the whole day:
+
+  | Time | Light |
+  |---|---|
+  | Early morning and evening | RGB light, soft colours |
+  | Afternoon | Strong white LED, for plant growth |
+  | Night | RGB lamp |
+
+- Water pump and air pump
+- Peristaltic dosing pump for plant food
+- Automatic feeder with a small stepper motor: a full turn, or a small nudge and back
+- Daily schedules stored on the board
+- Water temperature, with a warning at 32 °C
+- Stops the water pump when the water is too high
+- Lightning effect
+- Web page at `http://smarttank.local`, and a Home Assistant package
+
+## Safety
+
+- **Water and mains power can kill.** Use low-voltage pumps and lights with a safe, enclosed power supply. Keep all electronics away from water and splashes, and make a drip loop in every cable.
+- Do not leave fish depending only on this board. Check the tank every day.
+- The web page has no password. Use it only on your home network, and do not open it to the internet.
+- Too much plant food can harm fish. Measure how much your dosing pump gives in one minute before you use it, and set `DOSING_MAX_SECONDS` in `config.h` to suit.
+- Sudden flashes can frighten fish. Use the lightning effect rarely.
+
+## Parts
+
+- ESP32 development board
+- 28BYJ-48 stepper motor (5 V) with a ULN2003 driver board
+- DS18B20 waterproof temperature sensor and a 4.7 kΩ resistor
+- Water level sensor with a 3.3 V output that goes **high** when the water is too high
+- Peristaltic dosing pump
+- White LED light, strong enough for your plants
+- Two WS2812B LED strips: 16 LEDs (lamp) and 30 LEDs (RGB light)
+- A MOSFET or driver for each pump and for the white LED. The ESP32 pins cannot power them directly.
+- Pumps, lights and a power supply that match each other
+
+## Wiring
+
+| ESP32 pin | Goes to |
+|---|---|
+| 19 | Water pump driver |
+| 17 | Air pump driver |
+| 5 | White LED driver |
+| 16 | Plant dosing pump driver |
+| 34 | Water level sensor |
+| 21 | DS18B20 data, with 4.7 kΩ to 3.3 V |
+| 23 | LED strip 1 data (16 LEDs, "Lamp") |
+| 22 | LED strip 2 data (30 LEDs, "RGB light") |
+| 15, 2, 4, 18 | ULN2003 IN1, IN2, IN3, IN4 |
+
+All grounds must be connected together. If the feeder motor is weak or turns only one way, the four motor wires are in the wrong order.
+
+## Install the firmware
+
+1. Install the [Arduino IDE](https://www.arduino.cc/en/software) and the **esp32** boards package by Espressif (tested with 3.3.8).
+2. Install these libraries from the Library Manager:
+
+   | Library | Tested version |
+   |---|---|
+   | AccelStepper | 1.64 |
+   | Adafruit NeoPixel | 1.15.5 |
+   | ArduinoJson | 7.4.3 |
+   | Async TCP (ESP32Async) | 3.4.10 |
+   | DallasTemperature | 4.0.6 |
+   | ESP Async WebServer (ESP32Async) | 3.11.0 |
+   | ESP Async WiFi Manager | 0.31 |
+   | OneWire | 2.3.8 |
+
+3. Open `firmware/esp32_smart_tank/esp32_smart_tank.ino`.
+4. In `config.h`, set your **time zone**. It is set to India.
+5. Choose **ESP32 Dev Module** and upload over USB.
+6. On your phone, join the Wi-Fi network **SmartTankESP32** and enter your home Wi-Fi details.
+7. Open `http://smarttank.local`.
+
+**Wireless updates** are off until you set a password. Create `secrets.h` next to `config.h` with this line, then upload once over USB:
+
+```cpp
+#define OTA_PASSWORD "your password"
+```
+
+## How it behaves
+
+| Situation | What happens |
+|---|---|
+| Very first start | Both pumps turn on, lights stay off |
+| Power comes back | The water pump, air pump and white LED return to their last setting at once, without waiting for Wi-Fi |
+| A light, water pump or air pump schedule was missed | It is applied when the clock is set from the internet |
+| A feeding or plant dose was missed | It is skipped, never doubled |
+| Dosing pump left on | It stops after 5 minutes (`DOSING_MAX_SECONDS`) |
+| No Wi-Fi after a restart | Pumps and the water check work. Schedules wait until the clock is set |
+| Wi-Fi drops while running | Everything continues, including schedules |
+| Water too high | The water pump stops. It returns after 30 seconds of normal level. The air pump keeps running |
+
+To make the air pump stop too, change `AIR_PUMP_STOPS_ON_HIGH_WATER` in `config.h`. A setting changed less than 5 seconds before a power cut may be lost.
+
+## Home Assistant
+
+See [home-assistant/README.md](home-assistant/README.md).
+
+## 3D printed parts
+
+The lid is made in four corner pieces, so it fits a printer with a 230 x 155 mm bed area. The sizes match my tank, so measure yours first. Sizes are in millimetres.
+
+![Printed parts](3d-parts/preview.png)
+
+| File | Size |
+|---|---|
+| [lid-back-left.stl](3d-parts/lid-back-left.stl) | 230 x 75 x 50 |
+| [lid-back-right.stl](3d-parts/lid-back-right.stl) | 230 x 75 x 50 |
+| [lid-front-left.stl](3d-parts/lid-front-left.stl) | 230 x 155 x 50 |
+| [lid-front-right.stl](3d-parts/lid-front-right.stl) | 230 x 155 x 50 |
+| [lid-led-slide.stl](3d-parts/lid-led-slide.stl) | 100 x 68 x 3 |
+| [lid-light-support.stl](3d-parts/lid-light-support.stl) | 70 x 5 x 14 |
+| [lid-light.stl](3d-parts/lid-light.stl) | 180 x 100 x 15 |
+| [lid-support.stl](3d-parts/lid-support.stl) | 220 x 12 x 10 |
+| [light-cover.stl](3d-parts/light-cover.stl) | 185 x 94.9 x 17 |
+| [overflow-clip.stl](3d-parts/overflow-clip.stl) | 100 x 11 x 9 |
+| [overflow-grid.stl](3d-parts/overflow-grid.stl) | 84 x 76 x 8 |
+| [pump-box-v2-back.stl](3d-parts/pump-box-v2-back.stl) | 87 x 35 x 130 |
+| [pump-box-v2-front.stl](3d-parts/pump-box-v2-front.stl) | 87 x 35 x 131.5 |
+| [pump-box.stl](3d-parts/pump-box.stl) | 87 x 35 x 150 |
+| [pump-buffer.stl](3d-parts/pump-buffer.stl) | 85 x 4 x 6 |
+| [pump-connector.stl](3d-parts/pump-connector.stl) | 85 x 35 x 15 |
+| [pump-holder.stl](3d-parts/pump-holder.stl) | 87 x 35 x 103 |
+| [pump-nozzle.stl](3d-parts/pump-nozzle.stl) | 54 x 8 x 15 |
+| [pump-outlet.stl](3d-parts/pump-outlet.stl) | 87 x 35 x 79.5 |
+| [pump-support.stl](3d-parts/pump-support.stl) | 90.1 x 30 x 4 |
+
+## License
+
+Firmware: [MIT](LICENSE-FIRMWARE.txt). Printed parts: [CERN-OHL-P-2.0](LICENSE-HARDWARE.txt).

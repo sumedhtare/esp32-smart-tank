@@ -1,0 +1,203 @@
+# ESP32 Smart Tank (github.com/sumedhtare/esp32-smart-fish-tank)
+# Home Assistant package: talks to the tank's own HTTP API, no firmware change needed.
+# Install: copy to /config/packages/ and enable packages in configuration.yaml:
+#   homeassistant:
+#     packages: !include_dir_named packages
+#   GET  /status                           -> everything below
+#   POST /control  id=0..3 value=0..255    -> pumps, white LED, dosing pump (PWM)
+#   POST /control  id=5|6 color=#RRGGBB brightness=0..255 -> NeoPixel strips (10 s fade)
+#   POST /stepper  dir=fwd|back|nudge|stop steps=N         -> auto feeder
+# Device ids: 0 water pump, 1 air pump, 2 white LED, 3 plant dosing pump, 4 auto feeder, 5 lamp, 6 RGB light
+
+rest:
+  - resource: http://smarttank.local/status
+    scan_interval: 10
+    timeout: 5
+    sensor:
+      - name: "Smart Tank"
+        unique_id: smart_tank_status
+        # state = device clock; everything else lives in attributes for the templates
+        value_template: "{{ value_json.deviceTime }}"
+        json_attributes: [devices, waterLevel, tempC, tempAlert, stepper]
+      - name: "Tank water temperature"
+        unique_id: smart_tank_temperature
+        device_class: temperature
+        state_class: measurement
+        unit_of_measurement: "°C"
+        value_template: "{{ value_json.tempC | round(1) if value_json.tempC is defined else none }}"
+    binary_sensor:
+      - name: "Tank water level high"
+        unique_id: smart_tank_water_level_high
+        icon: mdi:waves-arrow-up
+        value_template: "{{ value_json.waterLevel == 1 }}"
+      - name: "Tank temperature alert"
+        unique_id: smart_tank_temp_alert
+        device_class: heat
+        value_template: "{{ value_json.tempAlert }}"
+
+rest_command:
+  smart_tank_level:
+    url: http://smarttank.local/control
+    method: post
+    content_type: application/x-www-form-urlencoded
+    payload: "id={{ id }}&value={{ value }}"
+  smart_tank_neo:
+    url: http://smarttank.local/control
+    method: post
+    content_type: application/x-www-form-urlencoded
+    payload: "id={{ id }}&color=%23{{ color }}&brightness={{ brightness }}"
+  smart_tank_stepper:
+    url: http://smarttank.local/stepper
+    method: post
+    content_type: application/x-www-form-urlencoded
+    payload: "dir={{ dir }}&steps={{ steps | default(200) }}"
+  smart_tank_thunder:
+    url: http://smarttank.local/thunder
+    method: post
+    content_type: application/x-www-form-urlencoded
+    payload: "times={{ times | default(5) }}"
+
+script:
+  # Send a command, then re-poll so the dashboard catches up quickly.
+  smart_tank_send_level:
+    alias: "Smart Tank: set PWM level"
+    mode: queued
+    fields: {id: {}, value: {}}
+    sequence:
+      - action: rest_command.smart_tank_level
+        data: {id: "{{ id }}", value: "{{ value }}"}
+      - action: homeassistant.update_entity
+        target: {entity_id: sensor.smart_tank}
+  smart_tank_send_neo:
+    alias: "Smart Tank: set NeoPixel strip"
+    mode: queued
+    fields: {id: {}, color: {}, brightness: {}}
+    sequence:
+      - action: rest_command.smart_tank_neo
+        data: {id: "{{ id }}", color: "{{ color }}", brightness: "{{ brightness }}"}
+      - action: homeassistant.update_entity
+        target: {entity_id: sensor.smart_tank}
+
+template:
+  - switch:
+      - name: "Tank water pump"
+        unique_id: smart_tank_water_pump
+        icon: mdi:pump
+        state: "{{ (state_attr('sensor.smart_tank','devices') or [])[0].state | default(0) | int > 0 }}"
+        availability: "{{ has_value('sensor.smart_tank') }}"
+        turn_on:
+          - action: script.smart_tank_send_level
+            data: {id: 0, value: 255}
+        turn_off:
+          - action: script.smart_tank_send_level
+            data: {id: 0, value: 0}
+      - name: "Tank air pump"
+        unique_id: smart_tank_air_pump
+        icon: mdi:air-filter
+        state: "{{ ((state_attr('sensor.smart_tank','devices') or [])[1].state | default(0) | int) > 0 }}"
+        availability: "{{ has_value('sensor.smart_tank') }}"
+        turn_on:
+          - action: script.smart_tank_send_level
+            data: {id: 1, value: 255}
+        turn_off:
+          - action: script.smart_tank_send_level
+            data: {id: 1, value: 0}
+
+      # Peristaltic pump for plant food. A switch, not a light, so "all lights on" can never dose.
+      # The firmware stops it after DOSING_MAX_SECONDS.
+      - name: "Tank plant dosing pump"
+        unique_id: smart_tank_plant_dosing_pump
+        icon: mdi:sprout
+        state: "{{ ((state_attr('sensor.smart_tank','devices') or [])[3].state | default(0) | int) > 0 }}"
+        availability: "{{ has_value('sensor.smart_tank') }}"
+        turn_on:
+          - action: script.smart_tank_send_level
+            data: {id: 3, value: 255}
+        turn_off:
+          - action: script.smart_tank_send_level
+            data: {id: 3, value: 0}
+
+    light:
+      # White LED (0..255), dimmable
+      - name: "Tank white LED"
+        unique_id: smart_tank_led
+        icon: mdi:led-strip
+        state: "{{ ((state_attr('sensor.smart_tank','devices') or [])[2].state | default(0) | int) > 0 }}"
+        level: "{{ (state_attr('sensor.smart_tank','devices') or [])[2].state | default(0) | int }}"
+        availability: "{{ has_value('sensor.smart_tank') }}"
+        turn_on:
+          - action: script.smart_tank_send_level
+            data: {id: 2, value: 255}
+        turn_off:
+          - action: script.smart_tank_send_level
+            data: {id: 2, value: 0}
+        set_level:
+          - action: script.smart_tank_send_level
+            data: {id: 2, value: "{{ brightness }}"}
+
+      # NeoPixel strips. "Off" = brightness 0 with the colour kept, so the next
+      # "on" comes back in the same colour (white if it was black).
+      - name: "Tank lamp"
+        unique_id: smart_tank_lamp
+        icon: mdi:lamp
+        availability: "{{ has_value('sensor.smart_tank') }}"
+        state: "{% set s = (((state_attr('sensor.smart_tank','devices') or [])[5] | default({})).state | default({})) %}{{ (s.brightness | default(0) | int) > 0 and (s.color | default('#000000')) != '#000000' }}"
+        level: "{{ (((state_attr('sensor.smart_tank','devices') or [])[5] | default({})).state | default({})).brightness | default(0) | int }}"
+        rgb: "{% set c = ((((state_attr('sensor.smart_tank','devices') or [])[5] | default({})).state | default({})).color | default('#FFFFFF'))[1:] %}{% if c == '000000' %}{% set c = 'FFFFFF' %}{% endif %}({{ c[0:2] | int(base=16) }},{{ c[2:4] | int(base=16) }},{{ c[4:6] | int(base=16) }})"
+        turn_on:
+          - action: script.smart_tank_send_neo
+            data: {id: 5, brightness: 255, color: "{% set c = ((((state_attr('sensor.smart_tank','devices') or [])[5] | default({})).state | default({})).color | default('#FFFFFF'))[1:] %}{{ 'FFFFFF' if c == '000000' else c }}"}
+        turn_off:
+          - action: script.smart_tank_send_neo
+            data: {id: 5, brightness: 0, color: "{{ ((((state_attr('sensor.smart_tank','devices') or [])[5] | default({})).state | default({})).color | default('#FFFFFF'))[1:] }}"}
+        set_level:
+          - action: script.smart_tank_send_neo
+            data: {id: 5, brightness: "{{ brightness }}", color: "{% set c = ((((state_attr('sensor.smart_tank','devices') or [])[5] | default({})).state | default({})).color | default('#FFFFFF'))[1:] %}{{ 'FFFFFF' if c == '000000' else c }}"}
+        set_rgb:
+          - action: script.smart_tank_send_neo
+            data:
+              id: 5
+              color: "{{ '%02X%02X%02X' | format(r, g, b) }}"
+              brightness: "{% if brightness is defined and brightness is not none %}{{ brightness }}{% else %}{% set b = (((state_attr('sensor.smart_tank','devices') or [])[5] | default({})).state | default({})).brightness | default(0) | int %}{{ b if b > 0 else 255 }}{% endif %}"
+      - name: "Tank RGB light"
+        unique_id: smart_tank_rgb_light
+        icon: mdi:led-strip-variant
+        availability: "{{ has_value('sensor.smart_tank') }}"
+        state: "{% set s = (((state_attr('sensor.smart_tank','devices') or [])[6] | default({})).state | default({})) %}{{ (s.brightness | default(0) | int) > 0 and (s.color | default('#000000')) != '#000000' }}"
+        level: "{{ (((state_attr('sensor.smart_tank','devices') or [])[6] | default({})).state | default({})).brightness | default(0) | int }}"
+        rgb: "{% set c = ((((state_attr('sensor.smart_tank','devices') or [])[6] | default({})).state | default({})).color | default('#FFFFFF'))[1:] %}{% if c == '000000' %}{% set c = 'FFFFFF' %}{% endif %}({{ c[0:2] | int(base=16) }},{{ c[2:4] | int(base=16) }},{{ c[4:6] | int(base=16) }})"
+        turn_on:
+          - action: script.smart_tank_send_neo
+            data: {id: 6, brightness: 255, color: "{% set c = ((((state_attr('sensor.smart_tank','devices') or [])[6] | default({})).state | default({})).color | default('#FFFFFF'))[1:] %}{{ 'FFFFFF' if c == '000000' else c }}"}
+        turn_off:
+          - action: script.smart_tank_send_neo
+            data: {id: 6, brightness: 0, color: "{{ ((((state_attr('sensor.smart_tank','devices') or [])[6] | default({})).state | default({})).color | default('#FFFFFF'))[1:] }}"}
+        set_level:
+          - action: script.smart_tank_send_neo
+            data: {id: 6, brightness: "{{ brightness }}", color: "{% set c = ((((state_attr('sensor.smart_tank','devices') or [])[6] | default({})).state | default({})).color | default('#FFFFFF'))[1:] %}{{ 'FFFFFF' if c == '000000' else c }}"}
+        set_rgb:
+          - action: script.smart_tank_send_neo
+            data:
+              id: 6
+              color: "{{ '%02X%02X%02X' | format(r, g, b) }}"
+              brightness: "{% if brightness is defined and brightness is not none %}{{ brightness }}{% else %}{% set b = (((state_attr('sensor.smart_tank','devices') or [])[6] | default({})).state | default({})).brightness | default(0) | int %}{{ b if b > 0 else 255 }}{% endif %}"
+
+    button:
+      - name: "Tank feed (nudge)"
+        unique_id: smart_tank_feed_nudge
+        icon: mdi:fishbowl
+        press:
+          - action: rest_command.smart_tank_stepper
+            data: {dir: nudge}
+      - name: "Tank feeder stop"
+        unique_id: smart_tank_feeder_stop
+        icon: mdi:stop-circle
+        press:
+          - action: rest_command.smart_tank_stepper
+            data: {dir: stop}
+      - name: "Tank thunder"
+        unique_id: smart_tank_thunder
+        icon: mdi:weather-lightning
+        press:
+          - action: rest_command.smart_tank_thunder
+            data: {times: 5}
