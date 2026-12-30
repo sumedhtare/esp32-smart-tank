@@ -42,22 +42,30 @@ Feeds the fish and the plants, runs the pumps and lights on a schedule, watches 
 - Peristaltic dosing pump
 - White LED light, strong enough for your plants
 - Two WS2812B LED strips: 16 LEDs (lamp) and 30 LEDs (RGB light)
-- A MOSFET or driver for each pump and for the white LED. The ESP32 pins cannot power them directly.
-- Pumps, lights and a power supply that match each other
+- 4-channel relay board, with 3.3 V compatible inputs, for the two pumps, the white LED and the dosing pump
+- External 12 V power adapter, strong enough for everything together
+- 12 V to 5 V converter for the ESP32, relay board, motor and LED strips
+- 12 V pumps and white LED
 
 ## Wiring
 
 | ESP32 pin | Goes to |
 |---|---|
-| 19 | Water pump driver |
-| 17 | Air pump driver |
-| 5 | White LED driver |
-| 16 | Plant dosing pump driver |
+| 19 | Relay IN1: water pump |
+| 17 | Relay IN2: air pump |
+| 5 | Relay IN3: white LED |
+| 16 | Relay IN4: plant dosing pump |
 | 34 | Water level sensor |
 | 21 | DS18B20 data, with 4.7 kΩ to 3.3 V |
 | 23 | LED strip 1 data (16 LEDs, "Lamp") |
 | 22 | LED strip 2 data (30 LEDs, "RGB light") |
 | 15, 2, 4, 18 | ULN2003 IN1, IN2, IN3, IN4 |
+
+Each relay switches the 12 V wire (COM and NO) of one device.
+
+**Check the relay board before you connect the pumps.** Many boards switch on when the pin is LOW. After the first start, only the relays for the water pump and air pump should be on. If it is the other way round, set `RELAY_ACTIVE_LOW` to `true` in `config.h`. A wrong setting can empty the plant food into the tank.
+
+With relays, the white LED is only on or off. For dimming, use MOSFET drivers and set `USE_RELAYS` to `false`.
 
 All grounds must be connected together. If the feeder motor is weak or turns only one way, the four motor wires are in the wrong order.
 
@@ -78,7 +86,7 @@ All grounds must be connected together. If the feeder motor is weak or turns onl
    | OneWire | 2.3.8 |
 
 3. Open `firmware/esp32_smart_tank/esp32_smart_tank.ino`.
-4. In `config.h`, set your **time zone**. It is set to India.
+4. In `config.h`, set your **time zone** (it is set to India) and check the **relay settings**.
 5. Choose **ESP32 Dev Module** and upload over USB.
 6. On your phone, join the Wi-Fi network **SmartTankESP32** and enter your home Wi-Fi details.
 7. Open `http://smarttank.local`.
@@ -108,9 +116,15 @@ To make the air pump stop too, change `AIR_PUMP_STOPS_ON_HIGH_WATER` in `config.
 
 See [home-assistant/README.md](home-assistant/README.md).
 
-## 3D printed parts
+## 3D printed cover for any tank size
 
-The lid is made in four corner pieces, so it fits a printer with a 230 x 155 mm bed area. The sizes match my tank, so measure yours first. Sizes are in millimetres.
+**[Custom cover, back filter and auto feeder](3d-parts/custom-cover/)**: enter your tank's size and it fits every part to your tank and printer.
+
+![Custom cover](3d-parts/custom-cover/assembled.png)
+
+## Parts from my own tank
+
+These fit only my tank. Sizes are in millimetres.
 
 ![Printed parts](3d-parts/preview.png)
 

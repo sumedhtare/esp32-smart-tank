@@ -27,7 +27,7 @@ with the tank's IP everywhere in the file.
 | `binary_sensor.tank_water_level_high` | level sensor; while on, the firmware stops the water pump, which returns 30 s after the level is normal |
 | `binary_sensor.tank_temperature_alert` | on at ≥ 32 °C (`TEMP_ALERT_C`) |
 | `switch.tank_water_pump`, `switch.tank_air_pump` | on = full PWM, off = 0 |
-| `light.tank_white_led` | dimmable white LED |
+| `light.tank_white_led` | white LED; only on or off when relays are used |
 | `switch.tank_plant_dosing_pump` | plant dosing pump; the firmware stops it after `DOSING_MAX_SECONDS` |
 | `light.tank_lamp`, `light.tank_rgb_light` | NeoPixel strips, colour + brightness |
 | `button.tank_feed_nudge` | the dashboard's Nudge (saved angle/speed) |

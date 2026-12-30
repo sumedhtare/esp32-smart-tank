@@ -4,6 +4,16 @@
 // Your time zone. List: https://github.com/nayarsystems/posix_tz_db/blob/master/zones.csv
 #define TIME_ZONE "IST-5:30"   // India. UK: "GMT0BST,M3.5.0/1,M10.5.0"
 
+// How the four outputs are switched (water pump, air pump, white LED, plant dosing pump).
+//   true:  a 4-channel relay board. On or off only, no dimming.
+//   false: MOSFET drivers. The white LED can be dimmed.
+#define USE_RELAYS true
+
+// Many relay boards switch ON when the pin is LOW. Set this to true for those boards.
+// Test with nothing connected to the relays: every relay must be off right after the start,
+// except the two pumps.
+#define RELAY_ACTIVE_LOW false
+
 // true: the air pump also stops when the water is too high.
 // Keep false unless your air pump can push water out of the tank.
 #define AIR_PUMP_STOPS_ON_HIGH_WATER false

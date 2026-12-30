@@ -318,8 +318,14 @@ bool stoppedByWater(int id) {
 // Put the wanted value on the pin, or 0 while high water stops this pump.
 void writeDevice(int id) {
   int value = stoppedByWater(id) ? 0 : deviceWanted[id];
+#if USE_RELAYS
+  bool on = value > 0;
+  deviceStates[id] = on ? PWM_MAX : 0;
+  digitalWrite(devicePins[id], on != RELAY_ACTIVE_LOW ? HIGH : LOW);
+#else
   deviceStates[id] = map(value, 0, 255, 0, PWM_MAX);
   ledcWrite(devicePins[id], value >= 255 ? (PWM_MAX + 1) : deviceStates[id]);
+#endif
 }
 
 // Stops the dosing pump when it has run for too long.
@@ -421,18 +427,19 @@ void setup() {
   tempConversionPending = true;
   Serial.printf("DS18B20 sensors found: %d\n", tempSensor.getDeviceCount());
 
-  // pin mode & init for PWM devices
-  for (int i=0;i<DEVICE_COUNT;i++) {
-    if (devicePins[i] >= 0) {
-      // ESP32 core 3.x PWM: attach the pin to an LEDC channel (5 kHz, 10-bit
-      // -> duty 0..1023 = PWM_MAX). pinMode first to ensure the pad is an output.
-      pinMode(devicePins[i], OUTPUT);
-      ledcAttach(devicePins[i], 5000, 10);
-      deviceStates[i] = 0;
-      ledcWrite(devicePins[i], 0);
-    } else {
-      deviceStates[i] = 0;
-    }
+  // The four outputs start in the "off" state
+  for (int i = 0; i < DEVICE_COUNT; i++) {
+    deviceStates[i] = 0;
+    if (devicePins[i] < 0) continue;
+#if USE_RELAYS
+    digitalWrite(devicePins[i], RELAY_ACTIVE_LOW ? HIGH : LOW); // before pinMode, so a relay never clicks on
+    pinMode(devicePins[i], OUTPUT);
+#else
+    // ESP32 core 3.x PWM: 5 kHz, 10-bit -> duty 0..1023 = PWM_MAX
+    pinMode(devicePins[i], OUTPUT);
+    ledcAttach(devicePins[i], 5000, 10);
+    ledcWrite(devicePins[i], 0);
+#endif
   }
   pinMode(WATER_LEVEL_PIN, INPUT);
   checkWaterLevel(); // before the pumps start

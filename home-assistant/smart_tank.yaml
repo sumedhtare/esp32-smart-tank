@@ -1,4 +1,4 @@
-# ESP32 Smart Tank (github.com/sumedhtare/esp32-smart-fish-tank)
+# ESP32 Smart Tank (github.com/sumedhtare/esp32-smart-tank)
 # Home Assistant package: talks to the tank's own HTTP API, no firmware change needed.
 # Install: copy to /config/packages/ and enable packages in configuration.yaml:
 #   homeassistant:
