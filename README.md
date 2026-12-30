@@ -2,7 +2,7 @@
 
 Feeds the fish and the plants, runs the pumps and lights on a schedule, watches the water, and makes a thunderstorm. It has its own web page and also works with Home Assistant.
 
-<!-- VIDEO: put the YouTube link here -->
+**[Watch the video on YouTube](https://youtu.be/CBBBJj5jfxM)**
 
 > **Status:** this firmware version compiles and passes a computer simulation, but has not run on a real tank yet. Watch your tank closely on the first day.
 
