@@ -25,6 +25,13 @@
 // missed. This prevents an overdose. Set it a little longer than your longest dose.
 #define DOSING_MAX_SECONDS 300
 
+// Feeder motor (28BYJ-48): steps for one full turn. Most need 2038, some need 2048.
+// If the food tube stops a little further each day, try the other number.
+#define FEEDER_STEPS_PER_TURN 2038
+// Seen from the cap end, the food tube must turn clockwise, or no food comes out.
+// If it turns the other way, change 1 to -1.
+#define FEEDER_DIRECTION 1
+
 // Password for wireless (OTA) updates. Put it in a file called secrets.h next to this one:
 //   #define OTA_PASSWORD "your password"
 // Without it, wireless updates stay off and you update over USB.

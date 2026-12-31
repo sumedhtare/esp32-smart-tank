@@ -30,6 +30,7 @@ with the tank's IP everywhere in the file.
 | `light.tank_white_led` | white LED; only on or off when relays are used |
 | `switch.tank_plant_dosing_pump` | plant dosing pump; the firmware stops it after `DOSING_MAX_SECONDS` |
 | `light.tank_lamp`, `light.tank_rgb_light` | NeoPixel strips, colour + brightness |
+| `button.tank_feed_one_turn` | one full turn of the feeder: one dose |
 | `button.tank_feed_nudge` | the dashboard's Nudge (saved angle/speed) |
 | `button.tank_feeder_stop` | stop the auto feeder |
 | `button.tank_thunder` | lightning effect on the lamp strip |

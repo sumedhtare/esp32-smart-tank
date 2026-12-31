@@ -74,7 +74,7 @@ volatile bool networkReady = false;
 // Stepper
 // AccelStepper fixes the drive mode at construction, so keep one instance per
 // mode on the same pins and point `stepper` at the active one.
-// Full step: 2048 steps/rev (most torque). Half step: 4096 steps/rev (smoother).
+// Full step: FEEDER_STEPS_PER_TURN (most torque). Half step: twice as many (smoother).
 // Pin order matches this board's wiring to the ULN2003. A wrong order still
 // spins the motor, but weakly and in one direction whatever the commanded
 // direction (the textbook IN1,IN3,IN2,IN4 order did exactly that here).
@@ -88,8 +88,7 @@ long stepperPendingMove = 0;
 bool stepperHasPendingMove = false;
 bool stepperPendingStop = false;
 long stepperPendingReturn = 0; // move to run once stepperPendingMove finishes (nudge)
-// Sign of a clockwise move. Flip to -1 if Nudge turns anti-clockwise first.
-const int STEPPER_CW = 1;
+const int STEPPER_CW = FEEDER_DIRECTION; // sign of a clockwise move, see config.h
 // Nudge: turn this many degrees clockwise, then back. Set from the dashboard.
 float stepperNudgeDeg = 10;
 // Speed (steps/s) and acceleration (steps/s^2), tunable from the dashboard.
@@ -135,7 +134,7 @@ bool tempAlertActive = false;
 // Queue a relative move for stepperTask (non-blocking, callable from any task).
 void stepperMove(long steps) {
   portENTER_CRITICAL(&stepperMux);
-  stepperPendingMove = steps;
+  stepperPendingMove = STEPPER_CW * steps;
   stepperPendingReturn = 0;
   stepperHasPendingMove = true;
   portEXIT_CRITICAL(&stepperMux);
@@ -176,7 +175,7 @@ bool stepperSetTuning(float maxSpeed, float accel, bool halfStep) {
 
 // Steps for one 360° turn in the current step mode.
 long stepperStepsPerRev() {
-  return stepperHalfStep ? 4096 : 2048;
+  return stepperHalfStep ? 2L * FEEDER_STEPS_PER_TURN : FEEDER_STEPS_PER_TURN;
 }
 
 // Persist mode/speed/accel so scheduled feeds use them after a reboot.

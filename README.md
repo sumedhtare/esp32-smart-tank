@@ -2,7 +2,7 @@
 
 Feeds the fish and the plants, runs the pumps and lights on a schedule, watches the water, and makes a thunderstorm. It has its own web page and also works with Home Assistant.
 
-**[Watch the video on YouTube](https://youtu.be/CBBBJj5jfxM)**
+**[Watch the video on YouTube](https://youtu.be/CBBBJj5jfxM)** (it shows an earlier cover and feeder)
 
 > **Status:** this firmware version compiles and passes a computer simulation, but has not run on a real tank yet. Watch your tank closely on the first day.
 
@@ -18,7 +18,7 @@ Feeds the fish and the plants, runs the pumps and lights on a schedule, watches 
 
 - Water pump and air pump
 - Peristaltic dosing pump for plant food
-- Automatic feeder with a small stepper motor: a full turn, or a small nudge and back
+- Automatic feeder with a small stepper motor: one full turn is one dose, and a small nudge shakes the food
 - Daily schedules stored on the board
 - Water temperature, with a warning at 32 °C
 - Stops the water pump when the water is too high
@@ -67,7 +67,7 @@ Each relay switches the 12 V wire (COM and NO) of one device.
 
 With relays, the white LED is only on or off. For dimming, use MOSFET drivers and set `USE_RELAYS` to `false`.
 
-All grounds must be connected together. If the feeder motor is weak or turns only one way, the four motor wires are in the wrong order.
+All grounds must be connected together. If the feeder motor is weak or turns only one way, the four motor wires are in the wrong order. If it turns well but the wrong way, change `FEEDER_DIRECTION` in `config.h`.
 
 ## Install the firmware
 
@@ -118,7 +118,7 @@ See [home-assistant/README.md](home-assistant/README.md).
 
 ## 3D printed cover for any tank size
 
-**[Custom cover, back filter and auto feeder](3d-parts/custom-cover/)**: enter your tank's size and it fits every part to your tank and printer.
+**[Flat cover, back filter and auto feeder](3d-parts/custom-cover/)**: a flat lid on a hinge with all electronics inside, a filter with lift-out cassettes, and a feeder with a dose dial. Enter your tank's size and it fits every part to your tank and printer.
 
 ![Custom cover](3d-parts/custom-cover/assembled.png)
 

@@ -1,3 +1,6 @@
+#define TEXT_OF2(x) #x
+#define TEXT_OF(x) TEXT_OF2(x)
+#define FEEDER_STEPS_TEXT TEXT_OF(FEEDER_STEPS_PER_TURN)
 extern const char MAIN_PAGE_HTML[] PROGMEM;
 extern const char SCHEDULE_PAGE_HTML[] PROGMEM;
 
@@ -168,6 +171,8 @@ for (size_t i = 0; i < len; i++) scheduleBody += (char)data[i];
       stepperMove(steps);
     } else if (dir == "back" || dir == "backward") {
       stepperMove(-steps);
+    } else if (dir == "feed") {
+      stepperMove(stepperStepsPerRev()); // one full turn
     } else if (dir == "nudge") {
       stepperNudge();
     } else if (dir == "stop") {
@@ -347,8 +352,8 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px}
         <input type="number" min="1" max="5000" id="stepAccel" value="400" class="value-input"></label>
       <label style="color:var(--muted);font-size:.85rem">Mode
         <select id="stepMode" class="value-input" style="width:auto">
-          <option value="full">Full (2048/rev)</option>
-          <option value="half">Half (4096/rev)</option>
+          <option value="full">Full step (stronger)</option>
+          <option value="half">Half step (smoother)</option>
         </select></label>
       <label style="color:var(--muted);font-size:.85rem">Nudge (°)
         <input type="number" min="1" max="360" id="stepNudge" value="10" class="value-input"></label>
@@ -361,7 +366,7 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px}
 <script>
 const VMAX = 255;
 // 28BYJ-48 steps per 360° for each step mode.
-const STEPS_PER_REV = {full: 2048, half: 4096};
+const STEPS_PER_REV = {full: )rawliteral" FEEDER_STEPS_TEXT R"rawliteral(, half: 2 * )rawliteral" FEEDER_STEPS_TEXT R"rawliteral(};
 // One Feed = exactly one full rotation.
 // Feed and the feeder settings are locked by default; the switch unlocks
 // them, and they re-lock after a feed. Nudge stays available.

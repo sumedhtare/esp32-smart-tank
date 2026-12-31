@@ -183,6 +183,12 @@ template:
               brightness: "{% if brightness is defined and brightness is not none %}{{ brightness }}{% else %}{% set b = (((state_attr('sensor.smart_tank','devices') or [])[6] | default({})).state | default({})).brightness | default(0) | int %}{{ b if b > 0 else 255 }}{% endif %}"
 
     button:
+      - name: "Tank feed (one turn)"
+        unique_id: smart_tank_feed_turn
+        icon: mdi:food-drumstick
+        press:
+          - action: rest_command.smart_tank_stepper
+            data: {dir: feed}
       - name: "Tank feed (nudge)"
         unique_id: smart_tank_feed_nudge
         icon: mdi:fishbowl
