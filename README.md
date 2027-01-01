@@ -23,6 +23,7 @@ Feeds the fish and the plants, runs the pumps and lights on a schedule, watches 
 - Water temperature, with a warning at 32 °C
 - Stops the water pump when the water is too high
 - Lightning effect
+- Optional touch display in the lid
 - Web page at `http://smarttank.local`, and a Home Assistant package
 
 ## Safety
@@ -46,6 +47,7 @@ Feeds the fish and the plants, runs the pumps and lights on a schedule, watches 
 - External 12 V power adapter, strong enough for everything together
 - 12 V to 5 V converter for the ESP32, relay board, motor and LED strips
 - 12 V pumps and white LED
+- Optional: WT32-SC01 touch display, 3.5 inch, 480 x 320 (not the "Plus" version)
 
 ## Wiring
 
@@ -61,7 +63,7 @@ Feeds the fish and the plants, runs the pumps and lights on a schedule, watches 
 | 22 | LED strip 2 data (30 LEDs, "RGB light") |
 | 15, 2, 4, 18 | ULN2003 IN1, IN2, IN3, IN4 |
 
-Each relay switches the 12 V wire (COM and NO) of one device.
+Each relay switches the 12 V wire (COM and NO) of one device. **If your air pump is a 5 V USB pump, connect COM of its relay to the 5 V converter instead.** 12 V would destroy it.
 
 **Check the relay board before you connect the pumps.** Many boards switch on when the pin is LOW. After the first start, only the relays for the water pump and air pump should be on. If it is the other way round, set `RELAY_ACTIVE_LOW` to `true` in `config.h`. A wrong setting can empty the plant food into the tank.
 
@@ -97,6 +99,12 @@ All grounds must be connected together. If the feeder motor is weak or turns onl
 #define OTA_PASSWORD "your password"
 ```
 
+## Touch display (optional)
+
+![Touch display](firmware/tank_display/screen.png)
+
+The [WT32-SC01](firmware/tank_display/) shows the temperature, water level and time, and has buttons for the lights, the pumps and feeding. It has its own ESP32 and talks to the tank over Wi-Fi. See [its guide](firmware/tank_display/README.md).
+
 ## How it behaves
 
 | Situation | What happens |
@@ -118,7 +126,7 @@ See [home-assistant/README.md](home-assistant/README.md).
 
 ## 3D printed cover for any tank size
 
-**[Flat cover, back filter and auto feeder](3d-parts/custom-cover/)**: a flat lid on a hinge with all electronics inside, a filter with lift-out cassettes, and a feeder with a dose dial. Enter your tank's size and it fits every part to your tank and printer.
+**[Flat cover, back filter and auto feeder](3d-parts/custom-cover/)**: a flat lid on a hinge with all electronics and a touch display inside, air slots on three sides, one sloped light near the hinge that keeps light off the front glass, a storage box with locks, a filter with lift-out cassettes, a feeder with a dose dial, a bottom plate, and optional parts: a cooling fan, a cassette for plant food and a small protein skimmer. It can also be used [with salt water](3d-parts/custom-cover/README.md#using-salt-water). Enter your tank's size and it fits every part to your tank and printer.
 
 ![Custom cover](3d-parts/custom-cover/assembled.png)
 
