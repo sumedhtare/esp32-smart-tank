@@ -15,7 +15,7 @@ print_y = 210;
 print_z = 200;
 
 /* [3. What to show or export] */
-part = "assembly"; // [assembly, lid, base, frame, panel, filter, cassette, cassette_front, clip, key, feeder_tray, feeder_drum, dose_dial, outlet_flap, drum_cap, feeder_drive, motor_cover, pump_box, pump_cover, pump_head, pump_spout, level_gate, inlet_shutter, display_clip, light_holder, storage_box, storage_lid, storage_knob, storage_arm, fan_cover, bottom, bottom_key, food_cassette, food_grille, food_box, food_lid, skimmer_body, skimmer_neck, skimmer_cup, skimmer_lid, air_pump_tray]
+part = "assembly"; // [assembly, lid, base, frame, panel, plant_panel, plant_pot, plant_hole_cover, filter, cassette, cassette_front, clip, key, feeder_tray, feeder_drum, dose_dial, outlet_flap, drum_cap, feeder_drive, motor_cover, pump_box, pump_cover, pump_head, pump_spout, level_gate, inlet_shutter, display_clip, light_holder, storage_box, storage_lid, storage_knob, storage_arm, fan_cover, bottom, bottom_key, food_cassette, food_grille, food_box, food_lid, skimmer_body, skimmer_neck, skimmer_cup, skimmer_lid, air_pump_tray]
 // which piece, first is 0. lid, base, frame, panel, bottom: from the left. filter: from the right, 0 = sponge
 piece = 0;
 // filter and cassette: height section, 0 is the bottom. lid, base and bottom: row, 0 is the front
@@ -54,6 +54,10 @@ skimmer = false;             // optional: show the protein skimmer beside the he
 /* [6c. Small air pump under the back panel] */
 air_pump_tray = false;       // optional: show the tray. Its part is air_pump_tray
 air_pump = [70, 30];         // round pump: length, diameter. Measure yours
+
+/* [6d. Plants in the back panel, fresh water only] */
+plants = false;              // optional: show back panels with plant pots. The roots hang in the filter water. Its parts are plant_panel, plant_pot, plant_hole_cover
+plant_pot_width = 32;        // width of a pot
 
 /* [7. Auto feeder, for a 28BYJ-48 motor] */
 dose_set = 3;        // [1:5] dose dial in the assembly picture. You set the real one by hand
@@ -198,6 +202,7 @@ echo(fan_ok ? str("Optional fan: ", fan_size, " x ", fan_size, " x ", fan_thick,
 echo(food_ok ? str("Optional plant food cassette: holds about ", 10*round((fbw - 4)*(fbd - 4)*(fbh - 7)/10000), " ml") : "NOTE: the optional plant food cassette does not fit this tank or printer.");
 echo(sk_ok ? str("Optional protein skimmer for salt water: skimmer_body ", skn, " levels. Heater beside it: up to ", floor(skx - t - 4), " mm thick") : "NOTE: the optional protein skimmer does not fit this tank.");
 echo(air_ok ? "Optional air pump tray: fits above the third filter cassette from the right" : "NOTE: the optional air pump tray does not fit this tank, or the pump is too big.");
+echo(plant_ok ? str("Optional plants: pots in each back panel, from the left: ", pot_n, ". Print plant_panel only for the pieces with pots, and plant_pot or plant_hole_cover for each hole") : "NOTE: the optional plant pots do not fit this tank.");
 echo(disp ? "Display: in the top of the middle lid piece. Print display_clip 4 times" : "NOTE: no display in this lid. It is switched off, or this tank is too small for it.");
 
 module corners() translate([0, 0, -10]) linear_extrude(top + 60) translate([-so, -so]) offset(5) offset(-5) square([L + 2*so, W + 2*so]);
@@ -497,7 +502,7 @@ module frame(i) intersection() {
       }
       difference() {                                  // edge outside the glass
         translate([-so, yf, H - skirt]) cube([L + 2*so, W + so - yf, skirt + e]);
-        translate([-skirt_gap, yf - 1, H - skirt - 1]) cube([L + 2*skirt_gap, W + skirt_gap - yf + 1, skirt + 1]);
+        translate([-skirt_gap, yf - 1, H - skirt - 1]) cube([L + 2*skirt_gap, W + skirt_gap - yf + 1, skirt + 1 + 2*e]);
       }
       difference() {                                  // skirt inside the glass
         translate([glass + 0.6, yf, H - 7]) cube([L - 2*glass - 1.2, W - glass - 0.6 - yf, 7 + e]);
@@ -537,17 +542,57 @@ module fingers(i) difference() {
   translate([-so - 1, yp, zp]) rotate([0, 90, 0]) cylinder(d=rod + 0.4, h=L + 2*so + 2);
 }
 module frame_full(i) { frame(i); fingers(i); }
-module panel(i) intersection() {                      // lift-off strip above the cassettes
+module panel(i, dent = true) intersection() {                      // lift-off strip above the cassettes
   translate([i*sw + (i > 0 ? 0.15 : 0), 0, 0]) cube([sw - (i > 0 ? 0.15 : 0) - (i < nx-1 ? 0.15 : 0), W, top]);
   difference() {
     hull() {
       translate([ox + gap, oy0 + gap, top - 3]) cube([L - 2*ox - 2*gap, oy1 - oy0 - 2*gap, e]);
       translate([ox - 3 + gap, oy0 - 3 + gap, top - e]) cube([L - 2*ox + 6 - 2*gap, oy1 - oy0 + 6 - 2*gap, e]);
     }
-    translate([kx(i, 0.5), oy1 - 9, top + 14]) scale([1.3, 1, 1]) sphere(r=16.4);       // finger dent
-    translate([kx(i, 0.5) - 12, oy1 - 1, top - 5]) cube([24, 10, 10]);
+    if (dent) translate([kx(i, 0.5), oy1 - 9, top + 14]) scale([1.3, 1, 1]) sphere(r=16.4);       // finger dent
+    if (dent) translate([kx(i, 0.5) - 12, oy1 - 1, top - 5]) cube([24, 10, 10]);
   }
 }
+
+// ---------- optional: back panel with plant pots. Only above the filter blocks and the sponge, never above heater or pump ----------
+ppw = plant_pot_width;  pps = ppw + 5;                         // pot, distance from pot to pot
+ppn = max(1, floor((bw - 5)/pps));                             // pots above one cassette
+py0 = oy0 + 5.6;  py1 = oy1 - 3.3;                             // pot, front and back
+pyb = fy + (filter_depth - bd)/2 + 12 + 1.2;                   // its lower part passes behind the cassette handle
+pzs = glass + ctop + 1.2;                                      // above the handle
+pzb = max(glass + hw - level_range - 5, glass + hw - 55 + 5);  // the bottom is under water, also at the lowest lever position
+function pot_all() = [for (k = [0:nc-3], n = [0:ppn-1]) glass + 1 + (nc-1-k)*cw + cw/2 + (n - (ppn-1)/2)*pps];      // centres
+function pot_x(i) = [for (x = pot_all()) if (x - ppw/2 - 3 >= max(i*sw, ox) && x + ppw/2 + 3 <= min((i+1)*sw, L - ox)) x];
+pot_n = [for (i = [0:nx-1]) len(pot_x(i))];
+plant_ok = py1 - pyb >= 22 && max(pot_n) > 0;
+module pot_sq(g, y0 = py0) translate([-ppw/2 + g, y0 + g]) offset(4 - min(g, 2)) offset(-4 + min(g, 2)) square([ppw - 2*g, py1 - y0 - 2*g]);
+module plant_panel(i) difference() {
+  union() {
+    panel(i, false);
+    for (x = pot_x(i)) translate([x, 0, top - 8]) linear_extrude(6) pot_sq(-1.9);       // collar, makes the panel stiff
+  }
+  for (x = pot_x(i)) translate([x, 0, top - 9]) linear_extrude(12) pot_sq(-0.3);
+}
+module pot_shape(g, zb) {
+  st = pyb - py0;
+  hull() { translate([0, 0, pzs + st]) linear_extrude(top + 3 - pzs - st) pot_sq(g); translate([0, 0, pzs]) linear_extrude(e) pot_sq(g, pyb); }
+  hull() { translate([0, 0, pzs]) linear_extrude(e) pot_sq(g, pyb); translate([0, 0, zb]) linear_extrude(e) pot_sq(g + 1.2, pyb); }
+}
+module pot_rim() hull() { translate([0, 0, top + 0.05]) linear_extrude(1) pot_sq(-2); translate([0, 0, top + 1.85]) linear_extrude(e) pot_sq(-1.2); }
+module plant_pot() difference() {                              // printed upside down
+  union() { intersection() { pot_shape(0, pzb); translate([-100, 0, 0]) cube([200, W, top + 1.86]); } pot_rim(); }
+  pot_shape(1.4, pzb + 1.6);
+  for (x = [-2:2]) translate([x*5.2 - 1.2, pyb - 5, pzb + 4]) cube([2.4, 60, pzs - pzb - 22]);                         // slots for water and roots
+  for (y = [pyb + 6 : 5.2 : py1 - 7]) translate([-50, y, pzb + 4]) cube([100, 2.4, pzs - pzb - 22]);
+  for (x = [-2:2]) translate([x*5.2 - 1.2, pyb + 5, pzb - 1]) cube([2.4, py1 - pyb - 10, 4]);
+}
+module plant_hole_cover() {                                    // for a hole without a plant. Printed upside down
+  pot_rim();
+  difference() { translate([0, 0, top - 5]) linear_extrude(5.1) pot_sq(0.1); translate([0, 0, top - 6]) linear_extrude(6) pot_sq(1.7); }
+}
+module at_pots() for (i = [0:nx-1], x = pot_x(i)) translate([x, 0, 0]) children();
+module plant_dummy() translate([0, (pyb + py1)/2, top - 6]) for (q = [0 : 51 : 359]) rotate(q) { rotate([0, 14 + q/30, 0]) { cylinder(d=1.8, h=46 + q/18); translate([0, 0, 46 + q/18]) rotate([0, 38, 0]) scale([0.22, 0.62, 1]) sphere(r=13); } }      // only for the picture
+
 module key() linear_extrude(20) offset(-0.05) bow();
 
 // ---------- bottom plate: a flat tray under the tank. Its rim covers the lower edge of the glass ----------
@@ -1050,7 +1095,8 @@ if (part == "assembly") {
     color("#25282c") { feeder_tray(); motor_cover(); drum_cap(); } color("crimson") turned(rest) { feeder_drive(); dose_dial(); outlet_flap(); } color("lightcyan", 0.5) turned(rest) feeder_drum(); color("crimson") lid_clips();
   }
   if (bottom_plate) { for (i = [0:nx-1], r = [0:by-1]) color("#2b2e33") bottom(i, r); color("crimson") bottom_keys(); color("#15181c") mat_dummy(); }
-  for (i = [0:nx-1]) { color("#2b2e33") frame_full(i); color("#33373d") panel(i); }
+  for (i = [0:nx-1]) { color("#2b2e33") frame_full(i); color("#33373d") if (plants && plant_ok && pot_n[i] > 0) plant_panel(i); else panel(i); }
+  if (plants && plant_ok) at_pots() { color("gainsboro") plant_pot(); color("seagreen") plant_dummy(); }
   for (k = [0:nc-1]) { for (s = [0:nz-1]) color("#4a5058") at_filter(k) filter_piece(k, s);
     if (skimmer && sk_ok && k == nc-2) skimmer_all();
     if (air_pump_tray && air_ok && k == 0) color("silver") at_air_tray() air_pump_tray();
@@ -1064,6 +1110,9 @@ if (part == "lid") translate([-piece*sw, 0, top]) mirror([0, 0, 1]) mirror([0, 1
 if (part == "base") translate([-piece*sw, -level*sd, -H]) base(piece, level);
 if (part == "frame") translate([-piece*sw, W, top]) rotate([180, 0, 0]) frame_full(piece);
 if (part == "panel") translate([-piece*sw, W, top]) rotate([180, 0, 0]) panel(piece);
+if (part == "plant_panel") translate([-piece*sw, W, top]) rotate([180, 0, 0]) plant_panel(piece);
+if (part == "plant_pot") translate([0, W, top + 1.86]) rotate([180, 0, 0]) plant_pot();
+if (part == "plant_hole_cover") translate([0, W, top + 1.86]) rotate([180, 0, 0]) plant_hole_cover();
 if (part == "filter") translate([0, 0, -level*hs]) {
   filter_piece(piece, level);
 }

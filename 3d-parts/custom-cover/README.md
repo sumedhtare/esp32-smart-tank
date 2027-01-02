@@ -24,6 +24,7 @@ Type in your tank's length, width and height. The design makes every part fit yo
 | Bottom inlet | Small inlet near the gravel. The slider closes it |
 | Plant food cassette, **optional** | Takes the place of the middle filter cassette. The dosing pump takes the plant food straight from it |
 | Protein skimmer, **optional** | For salt water only. Stands beside the heater and runs on the air pump |
+| Plant pots, **optional** | Back panels with 5 pots. The roots hang in the filter water. For fresh water only |
 | Air pump tray, **optional** | Holds a small round USB air pump under the back panel |
 | Auto feeder | A clear food tube turned by a 28BYJ-48 stepper motor, with a dose dial and a flap against ants |
 
@@ -222,6 +223,35 @@ Start with the bottom plate, and set the empty tank on it.
 9. Screw the bottom plates to the lid. Lower the lid straight down onto the frame and the glass, and push the 3 mm rod through the hinge. The seam between lid and frame is only about 0.6 mm, so remove strings and blobs from the hinge first, and open the lid slowly the first time. Push the storage box in from above, close its lid and turn both locks.
 10. Check the feeder direction, then fit the flap with the 1 mm wire and put the food tube in, with its hole near the top and turned slightly to the front.
 
+### Optional: plants in the back panel
+
+![Back panel with plants](plant-pots.png)
+
+Two of the three back panels can hold small plants. Their roots hang in the filter water and take up nitrate from fish waste. The parts are in [optional-plant-pots](stl-460x230x250/optional-plant-pots). To see them in the design, set `plants` to `true`.
+
+![Pot, cut open](plant-pot-cut.png)
+
+| Print | Number |
+|---|---|
+| `back-panel-2-plants`, in place of `back-panel-2` | 1, with 2 pots |
+| `back-panel-3-plants`, in place of `back-panel-3` | 1, with 3 pots |
+| `plant-pot-print-5` | 1 for each plant |
+| `plant-hole-cover` | 1 for each hole without a plant |
+
+There are no pots above the heater and the pump, because roots can get burnt or block the pump. The pots reach into the water at every position of the water level lever.
+
+1. Use a young plant or a cutting. Pothos is a common and easy choice. Small herbs and lettuce can work too, but they need more light.
+2. **Wash all soil off the roots.** Do not use plants that were sprayed, and never spray or fertilize them here. It goes straight to the fish.
+3. Put the roots in the pot and fill it with rinsed clay pebbles. The roots must touch the water, and the place where the stem starts must stay above it.
+4. Push the pot into its hole. To lift the panel, take one pot out and use the hole as a grip.
+
+- **Height:** the open lid leans back over the pots. Keep upright plants below about 10 cm, or let the stems hang over the back or side. Taller plants get bent when you open the lid.
+- **Light:** the tank light does not reach these plants. Put the tank near a bright window without direct sun, or use a small plant lamp above it.
+- **Roots:** check them every two weeks, and cut them before they grow into the next compartment or through the slots of the filter. Take out dead leaves and rotten roots.
+- **Space:** the plant food cassette and the air pump tray use the same space. With the plant food cassette, close the left hole of `back-panel-3-plants` with `plant-hole-cover`. With the air pump tray, keep the plain `back-panel-2`.
+- **Pets and children:** pothos and many other house plants are poisonous if eaten.
+- Plants help, but they do not replace the filter or water changes. Water evaporates faster too, so check the level more often.
+
 ## Air and heat
 
 Warm, damp air rises from the water through the slots in the bottom plates, and leaves through the slots at the front, left and right of the lid. Inner walls keep it away from the boards. Put a little silicone on top of these walls before you close the lid, and do not cover the slots.
@@ -242,6 +272,7 @@ The printed PETG parts can be used in salt water. These things are different:
 - **Pump and heater:** both must be approved for salt water. Titanium or glass heaters are best.
 - **Boards:** salt spray is much worse than plain damp air. Coat the boards, seal the inner walls with silicone, and wipe salt crust off the lid, light sheets and air slots every week.
 - **Filter:** put live rock pieces or ceramic rings in the block cassettes and rinse the sponge every few days. Do not use the plant food cassette for plant food, and turn the dosing schedule off, unless you dose something made for salt water.
+- **Plants in the back panel:** do not use them. House plants and herbs die in salt water.
 - **Top up with fresh water, not salt water.** Water evaporates and the salt stays. Check the salt with a refractometer. A common target is a density of 1.023 to 1.026.
 - **Light:** the white LED is chosen for plants. It is fine for fish, but most corals need a stronger light with more blue.
 
