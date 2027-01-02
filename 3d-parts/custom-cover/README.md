@@ -2,6 +2,8 @@
 
 Type in your tank's length, width and height. The design makes every part fit your tank **and** your printer. Long parts are split and latch together.
 
+**[Watch the assembly video on YouTube](https://youtu.be/89fsoJ1rMwM)**: it shows how all the parts go together, step by step.
+
 ![Closed](assembled.png)
 
 > **Not printed or tested with water yet.** Parts were checked on a computer for solid shape, printer size and clashes, with several tank and printer sizes. Print the feeder, one `clip` and two filter parts first, and test the fit.
