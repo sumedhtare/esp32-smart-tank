@@ -126,7 +126,7 @@ See [home-assistant/README.md](home-assistant/README.md).
 
 ## 3D printed cover for any tank size
 
-**[Flat cover, back filter and auto feeder](3d-parts/custom-cover/)**: a flat lid on a hinge with all electronics and a touch display inside, air slots on three sides, one sloped light near the hinge that keeps light off the front glass, a storage box with locks, a filter with lift-out cassettes, a feeder with a dose dial, a bottom plate, and optional parts: a cooling fan, a cassette for plant food and a small protein skimmer. It can also be used [with salt water](3d-parts/custom-cover/README.md#using-salt-water). Enter your tank's size and it fits every part to your tank and printer.
+**[Flat cover, back filter and auto feeder](3d-parts/custom-cover/)**: a flat lid on a hinge with all electronics and a touch display inside, air slots on three sides, one sloped light near the hinge that keeps light off the front glass, a storage box with locks, a filter with lift-out cassettes, a feeder with a dose dial, a bottom plate, and optional parts: a cooling fan, a cassette for plant food, pots for plants in the back panel and a small protein skimmer. It can also be used [with salt water](3d-parts/custom-cover/README.md#using-salt-water). Enter your tank's size and it fits every part to your tank and printer.
 
 ![Custom cover](3d-parts/custom-cover/assembled.png)
 
